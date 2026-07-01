@@ -1,0 +1,23 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.kotlin/
+
+# Private Cowork/agent context — strategy briefs, never commit.
+# Skills under .claude/skills/ ARE safe to commit (technical guidance only).
+.claude/docs/
+
+# Stray temp folder from a tooling step — safe to delete: `rm -rf _ignorecheck_tmp`
+_ignorecheck_tmp/
