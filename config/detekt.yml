@@ -1,0 +1,15 @@
+# ComposeA11yLint ruleset configuration.
+# detekt disables all custom rules by default; enable them here.
+# Consumers point detekt at this file (or copy these keys into their own detekt.yml).
+
+compose-a11y:
+  MissingContentDescription:
+    active: true
+  TouchTargetSize:
+    active: true
+  ClickableWithoutRole:
+    active: true
+  CustomComponentMissingSemantics:
+    active: true
+  VisualHeadingWithoutHeading:
+    active: true
