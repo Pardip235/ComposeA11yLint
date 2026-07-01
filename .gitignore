@@ -1,0 +1,33 @@
+# Build output
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+.kotlin/
+
+# IDE / editor
+/.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.fleet/
+
+# Local machine config (SDK path, etc.)
+local.properties
+/local.properties
+
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Logs / crash dumps
+*.log
+*.hprof
+
+# Agent context, skills and strategy briefs — kept local, never committed.
+.claude/
+
+# Stray temp folder from a tooling step — safe to delete: `rm -rf _ignorecheck_tmp`
+_ignorecheck_tmp/
