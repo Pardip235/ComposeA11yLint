@@ -14,12 +14,11 @@ jobs:
     name: Build, publish and release
     runs-on: ubuntu-latest
     env:
-      # Surfaced from repository secrets so the publish step can gate on their presence.
-      MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-      MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-      MAVEN_CENTRAL_URL: ${{ secrets.MAVEN_CENTRAL_URL }}
-      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-      SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      # Repository secrets mapped to the Gradle properties the publish plugin expects.
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,12 +34,14 @@ jobs:
       - name: Test
         run: ./gradlew :rules:test --stacktrace
 
-      - name: Build artifacts (jar + sources + javadoc)
-        run: ./gradlew :rules:assemble :rules:sourcesJar :rules:javadocJar --stacktrace
+      - name: Build artifacts
+        run: ./gradlew :rules:assemble --stacktrace
 
-      - name: Publish to Maven Central
-        if: ${{ env.MAVEN_CENTRAL_USERNAME != '' }}
-        run: ./gradlew :rules:publishMavenPublicationToCentralPortalRepository --stacktrace
+      - name: Publish to Maven Central (Central Portal)
+        if: ${{ env.ORG_GRADLE_PROJECT_mavenCentralUsername != '' }}
+        # Uploads a deployment; publish it from the Central Portal UI.
+        # Swap for `publishAndReleaseToMavenCentral` once you're comfortable auto-releasing.
+        run: ./gradlew :rules:publishToMavenCentral --no-configuration-cache --stacktrace
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

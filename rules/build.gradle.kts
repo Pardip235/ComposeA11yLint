@@ -3,9 +3,8 @@ plugins {
     // (brought in by AGP / the Compose plugin in the root build). Requesting an explicit
     // version here fails with "already on the classpath with an unknown version".
     id("org.jetbrains.kotlin.jvm")
-    // Built-in plugins only — no external plugin resolution, so the test build stays green.
-    `maven-publish`
-    signing
+    // Handles Maven Central (Central Portal) publishing: sources + javadoc jars, signing, upload.
+    id("com.vanniktech.maven.publish") version "0.37.0"
 }
 
 group = "io.github.pardip235"
@@ -31,68 +30,38 @@ testing {
     }
 }
 
-// ---- Publishing (Maven Central + local). Publish tasks never run during `test`. ----
-
-java {
-    withSourcesJar()
-}
-
-// Empty javadoc jar (Central requires one). Registered without running the `javadoc` task so a
-// Kotlin-only module can't fail with "no source files". Swap for Dokka output when desired.
-val javadocJar by tasks.registering(Jar::class) {
-    archiveClassifier.set("javadoc")
-}
-
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            from(components["java"])
-            artifact(javadocJar)
-            artifactId = "composea11ylint"
-            pom {
-                name.set("ComposeA11yLint")
-                description.set("Build-time Jetpack Compose accessibility detekt ruleset.")
-                url.set("https://github.com/Pardip235/ComposeA11yLint")
-                licenses {
-                    license {
-                        name.set("The Apache License, Version 2.0")
-                        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
-                    }
-                }
-                developers {
-                    developer {
-                        id.set("Pardip235")
-                        name.set("Pardip")
-                    }
-                }
-                scm {
-                    url.set("https://github.com/Pardip235/ComposeA11yLint")
-                    connection.set("scm:git:git://github.com/Pardip235/ComposeA11yLint.git")
-                    developerConnection.set("scm:git:ssh://git@github.com/Pardip235/ComposeA11yLint.git")
-                }
+// ---- Maven Central publishing (Central Portal) --------------------------------------------------
+// Credentials/signing are read from Gradle properties, supplied in CI as environment variables:
+//   ORG_GRADLE_PROJECT_mavenCentralUsername / ...Password       (Central Portal user token)
+//   ORG_GRADLE_PROJECT_signingInMemoryKey / ...KeyPassword      (GPG private key + passphrase)
+// So local `./gradlew :rules:test` needs none of them.
+mavenPublishing {
+    publishToMavenCentral()      // uploads to a Central Portal deployment (you click "Publish" in the UI)
+    signAllPublications()
+    coordinates("io.github.pardip235", "composea11ylint", version.toString())
+    pom {
+        name.set("ComposeA11yLint")
+        description.set("Build-time Jetpack Compose accessibility detekt ruleset.")
+        inceptionYear.set("2026")
+        url.set("https://github.com/Pardip235/ComposeA11yLint")
+        licenses {
+            license {
+                name.set("The Apache License, Version 2.0")
+                url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                distribution.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
             }
         }
-    }
-    repositories {
-        // Remote target is driven entirely by env vars so no secrets live in the repo.
-        // See RELEASING.md; for the modern Central Portal you may prefer the vanniktech plugin.
-        maven {
-            name = "centralPortal"
-            url = uri(System.getenv("MAVEN_CENTRAL_URL") ?: "https://central.sonatype.com/api/v1/publisher/upload")
-            credentials {
-                username = System.getenv("MAVEN_CENTRAL_USERNAME")
-                password = System.getenv("MAVEN_CENTRAL_PASSWORD")
+        developers {
+            developer {
+                id.set("Pardip235")
+                name.set("Pardip")
+                url.set("https://github.com/Pardip235")
             }
         }
-    }
-}
-
-signing {
-    val signingKey: String? = System.getenv("SIGNING_KEY")
-    val signingPassword: String? = System.getenv("SIGNING_PASSWORD")
-    // Only sign when a key is provided (CI release), so local builds/tests need no key.
-    if (!signingKey.isNullOrBlank()) {
-        useInMemoryPgpKeys(signingKey, signingPassword)
-        sign(publishing.publications["maven"])
+        scm {
+            url.set("https://github.com/Pardip235/ComposeA11yLint")
+            connection.set("scm:git:git://github.com/Pardip235/ComposeA11yLint.git")
+            developerConnection.set("scm:git:ssh://git@github.com/Pardip235/ComposeA11yLint.git")
+        }
     }
 }
