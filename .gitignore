@@ -26,6 +26,13 @@ Thumbs.db
 *.log
 *.hprof
 
+# Secrets / signing key material — NEVER commit
+*.asc
+*.gpg
+*.key
+secring.*
+private*.asc
+
 # Agent context, skills and strategy briefs — kept local, never committed.
 .claude/
 

@@ -26,26 +26,25 @@ that attaches the built jar.
 1. **Central Portal account** at https://central.sonatype.com. Verify the namespace
    `io.github.pardip235` — the `io.github.<user>` namespace is verified automatically against the
    GitHub account `Pardip235`, so no DNS is required.
-2. **GPG signing key** (Maven Central requires signed artifacts):
+2. **GPG signing key** (Maven Central requires signed artifacts). Run the helper, which creates the
+   key, uploads the public half, and prints the secret values:
    ```bash
-   gpg --gen-key
-   gpg --armor --export-secret-keys <KEY_ID> > private.asc   # keep this secret
-   gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>  # publish the public key
+   bash scripts/setup-gpg-signing.sh
    ```
 3. **GitHub Actions secrets** (repo → Settings → Secrets and variables → Actions):
-   - `MAVEN_CENTRAL_USERNAME` / `MAVEN_CENTRAL_PASSWORD` — a Central Portal user token.
-   - `MAVEN_CENTRAL_URL` — the Central Portal publisher endpoint you upload to.
-   - `SIGNING_KEY` — the ASCII-armored private key (contents of `private.asc`).
+   - `MAVEN_CENTRAL_USERNAME` / `MAVEN_CENTRAL_PASSWORD` — the Central Portal **user token**
+     (Portal → Account → Generate User Token), not your login.
+   - `SIGNING_KEY` — the ASCII-armored GPG private key (contents of `private.asc`).
    - `SIGNING_PASSWORD` — the key passphrase.
 
-   The `:rules` build reads these from the environment: signing only activates when `SIGNING_KEY`
-   is set, so local builds and CI tests never need a key.
+   `release.yml` maps these to the Gradle properties the publish plugin expects
+   (`ORG_GRADLE_PROJECT_mavenCentralUsername`, `…signingInMemoryKey`, etc.), so local
+   `./gradlew :rules:test` never needs any of them.
 
-> **Note on Central Portal:** the modern Central Portal upload is not a plain Maven `PUT`. The
-> `release.yml` step calls `publishMavenPublicationToCentralPortalRepository`; if you prefer the
-> officially supported Gradle path, add the `com.vanniktech.maven.publish` plugin to `rules/` and
-> swap the publish step for `publishAndReleaseToMavenCentral`. Both are documented; pick one before
-> the first real release. Until then, every release still produces a signed jar and a GitHub Release.
+Publishing is handled by the `com.vanniktech.maven.publish` plugin in `rules/build.gradle.kts`,
+which uploads to the Central Portal. `release.yml` runs `:rules:publishToMavenCentral`, which
+uploads a **deployment** you then release from the Portal UI — switch to
+`publishAndReleaseToMavenCentral` once you're comfortable auto-releasing.
 
 ## Cutting a release
 
