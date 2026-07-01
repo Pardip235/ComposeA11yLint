@@ -19,6 +19,67 @@ never leaves your machine; zero network calls.**
 It's **complementary** to runtime tools: ComposeA11yLint flags issues in code; on-device tools help
 verify the fixes.
 
+## Install
+
+ComposeA11yLint is a **detekt ruleset** — it runs inside [detekt](https://detekt.dev), so you need
+the detekt Gradle plugin applied. It targets **detekt 2.0** (plugin id `dev.detekt`); a detekt 1.x
+setup (`io.gitlab.arturbosch.detekt`) can't load it.
+
+Adding the ruleset is **additive** — it does not change any rules or reports you already run. In the
+`build.gradle.kts` of the module you want analyzed (for an Android app, the **app module**):
+
+```kotlin
+plugins {
+    // ...your existing plugins...
+    id("dev.detekt") version "2.0.0-alpha.3"   // only if you don't already apply detekt
+}
+
+repositories {
+    mavenCentral()                             // where the ruleset is published
+}
+
+dependencies {
+    detektPlugins("io.github.pardip235:composea11ylint:0.1.0")
+}
+```
+
+The rules are **off by default** (as all detekt custom rules are) — turn them on in your detekt
+config. If you already have a `config/detekt.yml`, just add this block to it; otherwise create the
+file:
+
+```yaml
+compose-a11y:
+  MissingContentDescription:
+    active: true
+  TouchTargetSize:
+    active: true
+  ClickableWithoutRole:
+    active: true
+  CustomComponentMissingSemantics:
+    active: true
+  VisualHeadingWithoutHeading:
+    active: true
+```
+
+Point detekt at your config (skip if it's already configured):
+
+```kotlin
+detekt {
+    buildUponDefaultConfig = true                 // keep detekt's defaults; add ours on top
+    config.setFrom("$rootDir/config/detekt.yml")  // can list several files
+}
+```
+
+## Run it
+
+```bash
+./gradlew detekt
+```
+
+The ComposeA11yLint rules now run alongside whatever else your detekt setup already does. (On
+Android you can also use `detektMain`; the plain `detekt` task analyzes `src/main/kotlin` regardless
+of your AGP version.)
+
 ## Rules
 
 | Rule | Flags | WCAG |
@@ -29,42 +90,69 @@ verify the fixes.
 | CustomComponentMissingSemantics | Custom interactive composable, no semantics | 4.1.2 |
 | VisualHeadingWithoutHeading | Heading-styled `Text` without `heading()` | 1.3.1 |
 
-> All five rules ship now. **Precision first — each fires only when the violation is statically
-> determinable, so a few rock-solid rules beat many that misfire.**
+> **Precision first** — each rule fires only when the violation is statically determinable, so a few
+> rock-solid rules beat many that misfire.
 
 ## Reports
 
-ComposeA11yLint ships three detekt reports:
-
-| Report | id | What it is |
-|---|---|---|
-| Findings JSON | `composeA11yJson` | The stable machine-readable schema (the contract other tools build on). |
-| Markdown | `composeA11yMarkdown` | Human-readable, grouped by file, with WCAG + detail columns. |
-| Console summary | — | One line printed after a run: `N issues across M files (h high, m medium, l low)`. |
-
-Enable the file reports by mapping each report id to an output path in the detekt setup that
-applies this ruleset, e.g. in the consuming module:
+Every `detekt` run prints a one-line **console summary** from ComposeA11yLint. To also write the
+ruleset's own report files, map the report ids to output paths on the detekt tasks. This is
+**additive** — it leaves detekt's built-in reports untouched:
 
 ```kotlin
-detekt {
-    // applies the ComposeA11yLint ruleset via detektPlugins(project(":rules"))
-}
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     reports {
-        custom { reportId = "composeA11yJson"; outputLocation.set(file("build/reports/a11y/findings.json")) }
-        custom { reportId = "composeA11yMarkdown"; outputLocation.set(file("build/reports/a11y/findings.md")) }
+        custom {
+            reportId = "composeA11yJson"                                     // stable JSON schema
+            outputLocation.set(file("build/reports/detekt/composea11y.json"))
+        }
+        custom {
+            reportId = "composeA11yMarkdown"                                 // grouped-by-file Markdown
+            outputLocation.set(file("build/reports/detekt/composea11y.md"))
+        }
     }
 }
 ```
 
-The JSON schema is defined by `JsonReporter` / `A11yReport` and documented in `CONTRIBUTING.md`.
+| Output | Where to find it | What it is |
+|---|---|---|
+| Console summary | stdout of the `detekt` task | `ComposeA11yLint: N issues across M files (h high, m medium, l low)` |
+| `composeA11yJson` | `build/reports/detekt/composea11y.json` | Stable machine-readable schema — for CI, dashboards, other tools. |
+| `composeA11yMarkdown` | `build/reports/detekt/composea11y.md` | Human-readable, grouped by file, with WCAG + detail columns. |
+
+Paths are relative to the module you configured (for the app module → `app/build/reports/detekt/`).
+The JSON schema is documented in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+### Optional: run only the accessibility rules
+
+If you want a run that reports **only** ComposeA11yLint findings — nothing from detekt's built-in
+rules — set `disableDefaultRuleSets = true` and (optionally) silence the built-in report formats.
+This changes detekt's behavior for that module, so prefer a dedicated setup over a shared one:
+
+```kotlin
+detekt {
+    disableDefaultRuleSets = true                 // load ONLY rulesets from detektPlugins (this one)
+    buildUponDefaultConfig = true
+    config.setFrom("$rootDir/config/detekt.yml")
+}
+
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+    reports {
+        // ...the two custom { } blocks from above...
+        checkstyle.required.set(false)
+        html.required.set(false)
+        sarif.required.set(false)
+        markdown.required.set(false)
+    }
+}
+```
 
 ## Status
 
-Engine + reporter complete: all five rules and the JSON / Markdown / console reports are
-implemented with unit tests. Next up — Gradle/Marketplace distribution.
+Published to Maven Central as `io.github.pardip235:composea11ylint:0.1.0`. All five rules and the
+JSON / Markdown / console reports are implemented with unit tests.
 
-## Build & test
+## Build & test (contributors)
 
 ```bash
 ./gradlew :rules:test
