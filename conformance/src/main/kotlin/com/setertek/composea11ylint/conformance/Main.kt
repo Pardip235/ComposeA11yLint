@@ -43,6 +43,7 @@ private fun runGenerate(clauseMap: ClauseMap, args: List<String>) {
     printEntitlements()
 
     val findings = Findings.load(findingsFile.path)
+    warnIfSchemaUnsupported(findings)
     val docs = ConformanceGenerator.generate(clauseMap, findings, meta)
     println(docs.summaryLine)
 
@@ -64,6 +65,7 @@ private fun runSnapshot(clauseMap: ClauseMap, args: List<String>) {
     val ent = FeatureGate.resolve()
     printEntitlements()
 
+    warnIfSchemaUnsupported(Findings.load(findingsFile.path))
     val dir = History.snapshot(findingsFile, historyDir, clauseMap, meta, entitlements = ent)
     println("Snapshot written to ${dir.path}")
     writeGated(ent, Feature.HISTORY_TREND, "trend report") {
@@ -87,6 +89,23 @@ private fun printEntitlements() {
 }
 
 // ---- shared helpers --------------------------------------------------------------------------
+
+/**
+ * The Findings JSON schema this generator understands. The engine (`:rules`) and this module release
+ * independently, so a newer engine may emit a schema this build predates. We warn rather than fail:
+ * unknown fields are ignored and the report stays honest, but the user should update conformance.
+ */
+private const val SUPPORTED_SCHEMA = 1
+
+private fun warnIfSchemaUnsupported(findings: Findings) {
+    if (findings.schemaVersion > SUPPORTED_SCHEMA) {
+        System.err.println(
+            "Warning: findings schemaVersion=${findings.schemaVersion} is newer than this generator " +
+                "supports (=$SUPPORTED_SCHEMA). The report may omit new data — update " +
+                "io.github.pardip235:composea11ylint-conformance.",
+        )
+    }
+}
 
 private fun requireFindings(arg: String?): File {
     val file = arg?.let { resolveFile(it) }

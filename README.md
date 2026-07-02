@@ -59,6 +59,8 @@ compose-a11y:
     active: true
   VisualHeadingWithoutHeading:
     active: true
+  ColorContrast:
+    active: true
 ```
 
 Point detekt at your config (skip if it's already configured):
@@ -89,6 +91,7 @@ of your AGP version.)
 | ClickableWithoutRole | `Modifier.clickable {}` with no role/label | 4.1.2 |
 | CustomComponentMissingSemantics | Custom interactive composable, no semantics | 4.1.2 |
 | VisualHeadingWithoutHeading | Heading-styled `Text` without `heading()` | 1.3.1 |
+| ColorContrast | Literal foreground/background colors below the 4.5:1 ratio | 1.4.3 |
 
 > **Precision first** — each rule fires only when the violation is statically determinable, so a few
 > rock-solid rules beat many that misfire.
@@ -149,7 +152,7 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 
 ## Status
 
-Published to Maven Central as `io.github.pardip235:composea11ylint:0.1.0`. All five rules and the
+Published to Maven Central as `io.github.pardip235:composea11ylint`. All six rules and the
 JSON / Markdown / console reports are implemented with unit tests.
 
 ## Build & test (contributors)
@@ -160,11 +163,41 @@ JSON / Markdown / console reports are implemented with unit tests.
 
 The `:rules` module is a pure Kotlin/JVM detekt ruleset (no Android dependencies).
 
-## Roadmap interest
+## Conformance (EN 301 549 / EAA)
 
-Want **EN 301 549 conformance reports** and an auto-generated Accessibility Statement for the
-European Accessibility Act? ⭐ the repo or open an issue — it helps us gauge demand for the
-compliance layer.
+A separate, free, open-source companion artifact turns the engine's findings into compliance
+evidence for the European Accessibility Act:
+
+```
+io.github.pardip235:composea11ylint-conformance
+```
+
+Give it the `composeA11yJson` report and it generates an **EN 301 549 / WCAG 2.1 AA conformance
+report**, a draft **Accessibility Statement**, and an **`.xlsx` audit tracker** — all locally, no
+network. It reads only the JSON; it does not depend on the ruleset jar.
+
+```bash
+# after running detekt (which writes composea11y.json):
+./gradlew :conformance:generateConformance \
+    -Pfindings=app/build/reports/detekt/composea11y.json \
+    -Pmeta=project-meta.json            # optional; placeholders used if omitted
+```
+
+> Automated static analysis is **partial evidence** — it covers only criteria a rule can check and
+> never claims full conformance. Criteria without a rule are marked *Not assessed*; the generated
+> Accessibility Statement is a **draft** for manual + legal review before publication.
+
+### Compatibility
+
+The engine and the conformance layer version and release **independently**. Their only contract is
+the Findings JSON `schemaVersion`:
+
+| Findings `schemaVersion` | Supported by `composea11ylint-conformance` |
+|---|---|
+| 1 | 0.1.0+ |
+
+A conformance build reading a newer `schemaVersion` warns and still produces an honest report; it
+never crashes. See [`RELEASING.md`](RELEASING.md) for the full contract.
 
 ## License
 
