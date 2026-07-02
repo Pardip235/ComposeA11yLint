@@ -62,12 +62,14 @@ class MissingContentDescription(config: Config) : Rule(
     private fun looksLikeJunkLabel(value: String): Boolean {
         val v = value.trim().lowercase()
         if (v in GENERIC_WORDS) return true
-        // resource-id shapes: ic_logo, img_24, icon_back, vector_1, pic-3
-        return RESOURCE_ID_PREFIX.containsMatchIn(v)
+        // resource-id shapes only: ic_logo, img_24, icon_back, vector_1, pic-3.
+        // The tail is restricted to id characters (no spaces) so a real label that merely starts
+        // with one of these prefixes — e.g. "Icon-based navigation" — is NOT flagged.
+        return RESOURCE_ID.matches(v)
     }
 
     private companion object {
         val GENERIC_WORDS = setOf("icon", "image", "img", "button", "picture", "pic", "vector", "drawable")
-        val RESOURCE_ID_PREFIX = Regex("^(ic|img|image|icon|pic|vector|drawable)[_-].*")
+        val RESOURCE_ID = Regex("^(ic|img|image|icon|pic|vector|drawable)[_-][a-z0-9_]+$")
     }
 }

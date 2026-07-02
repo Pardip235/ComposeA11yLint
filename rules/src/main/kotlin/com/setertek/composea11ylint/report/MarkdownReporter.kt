@@ -12,7 +12,7 @@ object MarkdownReporter {
 
         sb.append("# ComposeA11yLint report\n\n")
         if (report.findings.isEmpty()) {
-            sb.append("No accessibility issues found. \n")
+            sb.append("No accessibility issues found.\n")
             return sb.toString()
         }
         sb.append(
