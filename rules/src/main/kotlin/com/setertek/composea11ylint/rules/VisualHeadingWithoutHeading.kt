@@ -33,7 +33,12 @@ class VisualHeadingWithoutHeading(config: Config) : Rule(
             .firstOrNull { it.getArgumentName()?.asName?.asString() == "style" }
             ?.getArgumentExpression()?.text ?: return
 
-        val isHeadingStyle = HEADING_TOKENS.any { styleText.endsWith(".$it") || styleText.contains("typography.$it") }
+        val isHeadingStyle = HEADING_TOKENS.any { token ->
+            // Whole-token match only: either the style ends with `.<token>`, or `typography.<token>`
+            // appears followed by a non-identifier char. The word boundary prevents matching longer
+            // tokens that merely start with a heading token (e.g. `titleLargeEmphasized`).
+            styleText.endsWith(".$token") || TOKEN_REGEX.getValue(token).containsMatchIn(styleText)
+        }
         if (!isHeadingStyle) return
 
         if (expression.text.contains("heading(")) return
@@ -52,5 +57,10 @@ class VisualHeadingWithoutHeading(config: Config) : Rule(
             "headlineLarge", "headlineMedium", "headlineSmall",
             "titleLarge",
         )
+
+        // `typography.<token>` used as a whole word (not a prefix of a longer identifier such as
+        // `titleLargeEmphasized`). Pre-compiled once per token.
+        val TOKEN_REGEX: Map<String, Regex> =
+            HEADING_TOKENS.associateWith { Regex("""typography\.${Regex.escape(it)}(?![A-Za-z0-9_])""") }
     }
 }

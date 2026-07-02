@@ -1,10 +1,13 @@
 name: Release
 
-# Triggered by pushing a semver tag, e.g. `git tag v0.1.0 && git push origin v0.1.0`.
+# One workflow, two artifacts. The module and version are derived from a prefixed semver tag:
+#   git tag rules-v0.2.1       && git push origin rules-v0.2.1        # engine
+#   git tag conformance-v0.1.0 && git push origin conformance-v0.1.0  # conformance layer
 on:
   push:
     tags:
-      - 'v*'
+      - 'rules-v*'
+      - 'conformance-v*'
 
 permissions:
   contents: write   # needed to create the GitHub Release
@@ -22,6 +25,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Resolve module and version from tag
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          echo "MODULE=${TAG%%-v*}" >> "$GITHUB_ENV"   # rules | conformance
+          echo "VERSION=${TAG#*-v}" >> "$GITHUB_ENV"   # e.g. 0.2.1
+          echo "Releasing module='${TAG%%-v*}' version='${TAG#*-v}'"
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -31,21 +41,30 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Verify tag version matches the module's build version
+        run: |
+          BUILD_VERSION="$(./gradlew -q :${MODULE}:properties --no-configuration-cache | awk '/^version:/ {print $2}')"
+          echo "tag=$VERSION build=$BUILD_VERSION"
+          if [ "$BUILD_VERSION" != "$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match :${MODULE} version ($BUILD_VERSION). Bump the version in ${MODULE}/build.gradle.kts or fix the tag."
+            exit 1
+          fi
+
       - name: Test
-        run: ./gradlew :rules:test --stacktrace
+        run: ./gradlew :${MODULE}:test --stacktrace
 
       - name: Build artifacts
-        run: ./gradlew :rules:assemble --stacktrace
+        run: ./gradlew :${MODULE}:assemble --stacktrace
 
       - name: Publish to Maven Central (Central Portal)
         if: ${{ env.ORG_GRADLE_PROJECT_mavenCentralUsername != '' }}
         # Uploads a deployment; publish it from the Central Portal UI.
         # Swap for `publishAndReleaseToMavenCentral` once you're comfortable auto-releasing.
-        run: ./gradlew :rules:publishToMavenCentral --no-configuration-cache --stacktrace
+        run: ./gradlew :${MODULE}:publishToMavenCentral --no-configuration-cache --stacktrace
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
           files: |
-            rules/build/libs/*.jar
+            ${{ env.MODULE }}/build/libs/*.jar

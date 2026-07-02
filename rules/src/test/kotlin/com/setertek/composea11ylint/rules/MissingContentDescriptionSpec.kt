@@ -40,6 +40,12 @@ class MissingContentDescriptionSpec {
     }
 
     @Test
+    fun `does not flag a real label that merely starts with a resource-id prefix`() {
+        val code = """fun S() { Icon(painter = p, contentDescription = "Icon-based navigation") }"""
+        assertEquals(0, rule.lint(code).size)
+    }
+
+    @Test
     fun `does not flag null (decorative is valid)`() {
         val code = """fun S() { Icon(painter = p, contentDescription = null) }"""
         assertEquals(0, rule.lint(code).size)

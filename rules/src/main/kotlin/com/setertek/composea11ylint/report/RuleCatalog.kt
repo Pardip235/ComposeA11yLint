@@ -17,6 +17,7 @@ object RuleCatalog {
         "ClickableWithoutRole" to Spec(Severity.HIGH, "4.1.2"),
         "CustomComponentMissingSemantics" to Spec(Severity.MEDIUM, "4.1.2"),
         "VisualHeadingWithoutHeading" to Spec(Severity.LOW, "1.3.1"),
+        "ColorContrast" to Spec(Severity.HIGH, "1.4.3"),
     )
 
     /** Build an enriched finding, looking up severity + WCAG by rule id. */

@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "io.github.pardip235"
-version = "0.1.0"
+version = "0.2.0"
 
 // Pure Kotlin/JVM module — NO Android dependencies. This mirrors detekt's own
 // detekt-sample-extensions build. In particular there is intentionally NO `jvmToolchain(...)`:
