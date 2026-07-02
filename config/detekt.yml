@@ -13,3 +13,5 @@ compose-a11y:
     active: true
   VisualHeadingWithoutHeading:
     active: true
+  ColorContrast:
+    active: true

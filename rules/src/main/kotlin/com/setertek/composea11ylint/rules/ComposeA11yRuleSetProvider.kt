@@ -17,11 +17,12 @@ class ComposeA11yRuleSetProvider : RuleSetProvider {
     override fun instance(): RuleSet = RuleSet(
         ruleSetId,
         listOf(
-            ::MissingContentDescription,          // Rule 1 — implemented
-            ::TouchTargetSize,                     // Rule 2 — stub
-            ::ClickableWithoutRole,                // Rule 3 — stub
-            ::CustomComponentMissingSemantics,     // Rule 4 — stub
-            ::VisualHeadingWithoutHeading,         // Rule 5 — stub
+            ::MissingContentDescription,          // Rule 1 — WCAG 1.1.1
+            ::TouchTargetSize,                     // Rule 2 — WCAG 2.5.8
+            ::ClickableWithoutRole,                // Rule 3 — WCAG 4.1.2
+            ::CustomComponentMissingSemantics,     // Rule 4 — WCAG 4.1.2
+            ::VisualHeadingWithoutHeading,         // Rule 5 — WCAG 1.3.1
+            ::ColorContrast,                        // Rule 6 — WCAG 1.4.3
         ),
     )
 }
