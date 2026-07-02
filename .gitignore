@@ -38,3 +38,8 @@ private*.asc
 
 # Stray temp folder from a tooling step — safe to delete: `rm -rf _ignorecheck_tmp`
 _ignorecheck_tmp/
+
+# Generated conformance output (docs, xlsx, history snapshots) — regenerated on demand, not source.
+conformance-out/
+history/
+trend.md
