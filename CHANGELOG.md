@@ -19,23 +19,19 @@ All notable changes to this project are documented here. The format is based on
   unit-test spec per rule.
 - Reporter: stable Findings JSON (`schemaVersion` 1), grouped Markdown report, and a console
   summary — wired into detekt as `OutputReport`s and a `ConsoleReport`.
-- **New module `:conformance`** (`io.github.pardip235:composea11ylint-conformance`) — free,
-  open-source EN 301 549 / EAA layer: WCAG↔EN clause map, conformance report + draft Accessibility
-  Statement generator, `.xlsx` audit tracker, and history/trend snapshots. Reads the Findings JSON
-  only (no dependency on the ruleset jar). A dormant feature-gate seam allows a future paid tier
-  (monetization OFF by default). CLI + Gradle tasks (`generateConformance`, `snapshotConformance`).
-- CI now builds and tests **both** modules; release workflow publishes per module via prefixed tags
-  (`rules-v*`, `conformance-v*`) and verifies the tag matches the module's build version.
-- `schemaVersion` compatibility contract between the engine and the conformance layer, documented in
-  `README.md` and `RELEASING.md` and enforced with a soft runtime warning.
+- CI builds and tests the `:rules` module; release workflow publishes the engine via `v*` tags.
+- `schemaVersion` compatibility contract for downstream consumers of the Findings JSON, documented
+  in `README.md` and `RELEASING.md`.
+
+### Changed
+- The EN 301 549 / EAA conformance layer has been split into its own repository
+  (github.com/Pardip235/composea11ylint-conformance) and is no longer part of this repo. It still
+  reads this engine's `composeA11yJson` findings and releases independently.
 
 ### Fixed
 - `VisualHeadingWithoutHeading`: no longer misfires on non-heading expressive typography tokens
   (e.g. `titleLargeEmphasized`) via a whole-word match.
 - `MissingContentDescription`: tightened the junk-label heuristic so a real label that merely starts
   with a resource-id prefix (e.g. "Icon-based navigation") is not flagged.
-- Conformance report: non-conformance findings now sort numerically by line (was lexicographic).
-- Conformance JSON loading (`Findings`, `ClauseMap`, `ProjectMeta`) is null-hardened against Gson's
-  Unsafe instantiation, so partial/hand-edited JSON degrades to safe defaults instead of an NPE.
 
 [Unreleased]: https://github.com/Pardip235/ComposeA11yLint/commits/main

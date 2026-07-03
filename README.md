@@ -165,23 +165,18 @@ The `:rules` module is a pure Kotlin/JVM detekt ruleset (no Android dependencies
 
 ## Conformance (EN 301 549 / EAA)
 
-A separate, free, open-source companion artifact turns the engine's findings into compliance
-evidence for the European Accessibility Act:
+A separate, free, open-source **companion project** — not part of this repo — turns the engine's
+findings into compliance evidence for the European Accessibility Act. It lives at
+**https://github.com/Pardip235/composea11ylint-conformance** and is consumed as:
 
 ```
 io.github.pardip235:composea11ylint-conformance
 ```
 
-Give it the `composeA11yJson` report and it generates an **EN 301 549 / WCAG 2.1 AA conformance
-report**, a draft **Accessibility Statement**, and an **`.xlsx` audit tracker** — all locally, no
-network. It reads only the JSON; it does not depend on the ruleset jar.
-
-```bash
-# after running detekt (which writes composea11y.json):
-./gradlew :conformance:generateConformance \
-    -Pfindings=app/build/reports/detekt/composea11y.json \
-    -Pmeta=project-meta.json            # optional; placeholders used if omitted
-```
+Give it this engine's `composeA11yJson` findings and it generates an **EN 301 549 / WCAG 2.1 AA
+conformance report**, a draft **Accessibility Statement**, and an **`.xlsx` audit tracker** — all
+locally, no network. It reads only the JSON; it does not depend on the ruleset jar, and it releases
+on its own cadence. See that repo for usage.
 
 > Automated static analysis is **partial evidence** — it covers only criteria a rule can check and
 > never claims full conformance. Criteria without a rule are marked *Not assessed*; the generated
@@ -189,7 +184,7 @@ network. It reads only the JSON; it does not depend on the ruleset jar.
 
 ### Compatibility
 
-The engine and the conformance layer version and release **independently**. Their only contract is
+The engine and the conformance project version and release **independently**. Their only contract is
 the Findings JSON `schemaVersion`:
 
 | Findings `schemaVersion` | Supported by `composea11ylint-conformance` |
@@ -197,7 +192,7 @@ the Findings JSON `schemaVersion`:
 | 1 | 0.1.0+ |
 
 A conformance build reading a newer `schemaVersion` warns and still produces an honest report; it
-never crashes. See [`RELEASING.md`](RELEASING.md) for the full contract.
+never crashes.
 
 ## License
 
