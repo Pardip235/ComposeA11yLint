@@ -25,6 +25,3 @@ dependencyResolutionManagement {
 rootProject.name = "ComposeA11yLint"
 include(":app")
 include(":rules")
-// Private compliance layer — only present locally (gitignored). Included when the folder exists,
-// so a fresh public clone (without it) still builds.
-if (file("conformance").exists()) include(":conformance")

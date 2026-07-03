@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   test:
-    name: Build & test
+    name: Build & test :rules
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,15 +27,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Run module tests (:rules + :conformance)
-        run: ./gradlew :rules:test :conformance:test --stacktrace
+      - name: Run rules module tests
+        run: ./gradlew :rules:test --stacktrace
 
-      - name: Upload test reports
+      - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: test-reports
-          path: |
-            rules/build/reports/tests/test
-            conformance/build/reports/tests/test
+          name: rules-test-report
+          path: rules/build/reports/tests/test
           if-no-files-found: ignore
