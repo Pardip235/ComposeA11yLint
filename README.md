@@ -163,36 +163,10 @@ JSON / Markdown / console reports are implemented with unit tests.
 
 The `:rules` module is a pure Kotlin/JVM detekt ruleset (no Android dependencies).
 
-## Conformance (EN 301 549 / EAA)
+## Conformance reports
 
-A separate, free, open-source **companion project** — not part of this repo — turns the engine's
-findings into compliance evidence for the European Accessibility Act. It lives at
-**https://github.com/Pardip235/composea11ylint-conformance** and is consumed as:
-
-```
-io.github.pardip235:composea11ylint-conformance
-```
-
-Give it this engine's `composeA11yJson` findings and it generates an **EN 301 549 / WCAG 2.1 AA
-conformance report**, a draft **Accessibility Statement**, and an **`.xlsx` audit tracker** — all
-locally, no network. It reads only the JSON; it does not depend on the ruleset jar, and it releases
-on its own cadence. See that repo for usage.
-
-> Automated static analysis is **partial evidence** — it covers only criteria a rule can check and
-> never claims full conformance. Criteria without a rule are marked *Not assessed*; the generated
-> Accessibility Statement is a **draft** for manual + legal review before publication.
-
-### Compatibility
-
-The engine and the conformance project version and release **independently**. Their only contract is
-the Findings JSON `schemaVersion`:
-
-| Findings `schemaVersion` | Supported by `composea11ylint-conformance` |
-|---|---|
-| 1 | 0.1.0+ |
-
-A conformance build reading a newer `schemaVersion` warns and still produces an honest report; it
-never crashes.
+Looking for compliance reporting? A separate companion project builds reports from this ruleset's
+output — see [composea11ylint-conformance](https://github.com/Pardip235/composea11ylint-conformance).
 
 ## License
 

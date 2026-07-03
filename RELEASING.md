@@ -18,18 +18,11 @@ It lives under the verified namespace `io.github.pardip235`.
 - `MAJOR` — a breaking Findings JSON change (also bump `schemaVersion`) or removing/renaming a rule id.
 - Pre-1.0 (`0.x`): treat `MINOR` as potentially breaking until 1.0.
 
-### Findings schemaVersion — the engine's side of the data contract
+### Findings JSON schemaVersion
 
-The engine emits `findings.json` (the `composeA11yJson` report) with a `schemaVersion` (currently
-**1**). This is a compatibility contract with external consumers of the JSON — notably the separate
-[conformance layer](https://github.com/Pardip235/composea11ylint-conformance), which declares the
-schema it understands and warns (without crashing) if it reads a newer one.
-
-- **Additive** engine fields → engine `MINOR`, same `schemaVersion`; no consumer change needed.
-- **Breaking** engine schema change → engine `MAJOR` **and** bump `schemaVersion`; downstream
-  consumers then release a matching version that raises the schema they support.
-
-Keep the `schemaVersion` table in `README.md` in sync when this changes.
+The `composeA11yJson` report carries a `schemaVersion` (currently **1**) so downstream tooling can
+rely on a stable shape. Additive fields keep the same version; a breaking change bumps both the
+engine `MAJOR` and `schemaVersion`.
 
 ## Branch & tag strategy
 
@@ -81,13 +74,6 @@ uploads a **deployment** you then release from the Portal UI — switch to
    - create the GitHub Release with generated notes and the jar attached.
 6. Release the deployment from the Central Portal, verify the artifact appears on Maven Central
    (sync can take a few minutes), and announce.
-
-## Conformance layer (separate repo)
-
-The EN 301 549 / EAA report + Accessibility Statement + `.xlsx` generator now lives in its own
-repository at **https://github.com/Pardip235/composea11ylint-conformance** (published as
-`io.github.pardip235:composea11ylint-conformance`) and releases **independently** of this engine. It
-consumes this engine's `composeA11yJson` findings via the `schemaVersion` contract described above.
 
 ## Local dry run
 
