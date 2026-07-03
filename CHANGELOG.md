@@ -20,13 +20,6 @@ All notable changes to this project are documented here. The format is based on
 - Reporter: stable Findings JSON (`schemaVersion` 1), grouped Markdown report, and a console
   summary — wired into detekt as `OutputReport`s and a `ConsoleReport`.
 - CI builds and tests the `:rules` module; release workflow publishes the engine via `v*` tags.
-- `schemaVersion` compatibility contract for downstream consumers of the Findings JSON, documented
-  in `README.md` and `RELEASING.md`.
-
-### Changed
-- The EN 301 549 / EAA conformance layer has been split into its own repository
-  (github.com/Pardip235/composea11ylint-conformance) and is no longer part of this repo. It still
-  reads this engine's `composeA11yJson` findings and releases independently.
 
 ### Fixed
 - `VisualHeadingWithoutHeading`: no longer misfires on non-heading expressive typography tokens
